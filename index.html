@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>未来推演 · Future Simulation</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%236366f1'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='18'>🔮</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 背景粒子 -->
+  <canvas id="particles"></canvas>
+
+  <!-- 主应用 -->
+  <div class="app">
+    <!-- 顶部导航 -->
+    <nav class="topbar">
+      <div class="logo">🔮 <span>未来推演</span></div>
+      <div class="topbar-actions">
+        <button id="soundBtn" class="icon-btn" title="音效">🔊</button>
+        <button id="historyBtn" class="icon-btn" title="历史">📋</button>
+      </div>
+    </nav>
+
+    <!-- 主屏幕：输入 -->
+    <section id="screenInput" class="screen active">
+      <div class="hero">
+        <h1>告诉我你在想什么</h1>
+        <p class="hero-sub">一句话、一个念头、一个正在发生的事<br>我来推演它接下来会怎样</p>
+      </div>
+
+      <!-- 快速入口 -->
+      <div class="quick-pills">
+        <button class="pill" data-text="我最近在纠结要不要跳槽">💼 跳槽纠结</button>
+        <button class="pill" data-text="和对象吵架了，冷战三天了">💔 感情冷战</button>
+        <button class="pill" data-text="公司要裁员，人心惶惶">🏢 裁员风波</button>
+        <button class="pill" data-text="想创业但不确定时机对不对">🚀 创业犹豫</button>
+        <button class="pill" data-text="孩子要高考了，压力很大">📚 高考压力</button>
+        <button class="pill" data-text="投资的股票连续跌了一周">📉 投资焦虑</button>
+        <button class="pill" data-text="新出的AI工具让很多人恐慌">🤖 AI恐慌</button>
+        <button class="pill" data-text="小区物业涨价，业主在群里闹">🏘️ 物业纠纷</button>
+      </div>
+
+      <!-- 主输入区 -->
+      <div class="input-box">
+        <textarea id="mainInput" placeholder="随便写，不用完整..." rows="3"></textarea>
+        <div class="input-footer">
+          <span class="char-count"><span id="charCount">0</span></span>
+          <button id="nextBtn" class="primary-btn" disabled>
+            <span>下一步</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 12l4-4-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 情绪选择器 -->
+      <div class="mood-section">
+        <p class="mood-label">你现在的感受</p>
+        <div class="mood-grid" id="moodGrid">
+          <button class="mood-btn" data-mood="anxious" data-emoji="😰">
+            <span class="mood-emoji">😰</span>
+            <span>焦虑</span>
+          </button>
+          <button class="mood-btn" data-mood="angry" data-emoji="😤">
+            <span class="mood-emoji">😤</span>
+            <span>愤怒</span>
+          </button>
+          <button class="mood-btn" data-mood="sad" data-emoji="😢">
+            <span class="mood-emoji">😢</span>
+            <span>难过</span>
+          </button>
+          <button class="mood-btn" data-mood="confused" data-emoji="😵‍💫">
+            <span class="mood-emoji">😵‍💫</span>
+            <span>迷茫</span>
+          </button>
+          <button class="mood-btn" data-mood="hopeful" data-emoji="🙂">
+            <span class="mood-emoji">🙂</span>
+            <span>期待</span>
+          </button>
+          <button class="mood-btn" data-mood="fearful" data-emoji="😨">
+            <span class="mood-emoji">😨</span>
+            <span>恐惧</span>
+          </button>
+          <button class="mood-btn" data-mood="neutral" data-emoji="😐">
+            <span class="mood-emoji">😐</span>
+            <span>平静</span>
+          </button>
+          <button class="mood-btn" data-mood="excited" data-emoji="🤩">
+            <span class="mood-emoji">🤩</span>
+            <span>兴奋</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第二屏：情境校准 -->
+    <section id="screenCalibrate" class="screen">
+      <div class="screen-header">
+        <button class="back-btn" id="backToInput">← 返回</button>
+        <h2>校准情境</h2>
+        <div></div>
+      </div>
+
+      <div class="calibrate-content">
+        <!-- 关键词提取 -->
+        <div class="extracted-tags" id="extractedTags">
+          <!-- 动态生成 -->
+        </div>
+
+        <!-- 滑块调节 -->
+        <div class="sliders-section">
+          <div class="slider-group">
+            <div class="slider-header">
+              <label>影响范围</label>
+              <span class="slider-value" id="scopeValue">身边几个人</span>
+            </div>
+            <input type="range" id="scopeSlider" min="1" max="5" value="2" class="slider">
+            <div class="slider-labels">
+              <span>仅自己</span>
+              <span>全社会</span>
+            </div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label>情绪强度</label>
+              <span class="slider-value" id="intensityValue">中等</span>
+            </div>
+            <input type="range" id="intensitySlider" min="1" max="5" value="3" class="slider">
+            <div class="slider-labels">
+              <span>平静</span>
+              <span>激烈</span>
+            </div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label>时间跨度</label>
+              <span class="slider-value" id="timeValue">一周</span>
+            </div>
+            <input type="range" id="timeSlider" min="1" max="5" value="2" class="slider">
+            <div class="slider-labels">
+              <span>明天</span>
+              <span>一年</span>
+            </div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label>不确定性</label>
+              <span class="slider-value" id="uncertaintyValue">中等</span>
+            </div>
+            <input type="range" id="uncertaintySlider" min="1" max="5" value="3" class="slider">
+            <div class="slider-labels">
+              <span>确定</span>
+              <span>完全未知</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 关联因素 -->
+        <div class="factors-section">
+          <p class="factors-label">还有哪些相关因素？（可多选）</p>
+          <div class="factors-grid" id="factorsGrid">
+            <button class="factor-btn" data-factor="media">📱 社交媒体放大</button>
+            <button class="factor-btn" data-factor="authority">🏛️ 权威介入</button>
+            <button class="factor-btn" data-factor="peer">👥 同辈压力</button>
+            <button class="factor-btn" data-factor="money">💰 经济因素</button>
+            <button class="factor-btn" data-factor="time">⏰ 时间紧迫</button>
+            <button class="factor-btn" data-factor="reputation">👤 面子/声誉</button>
+            <button class="factor-btn" data-factor="health">❤️ 健康相关</button>
+            <button class="factor-btn" data-factor="family">👨‍👩‍👧 家庭牵扯</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen-footer">
+        <button id="startPredict" class="primary-btn large">
+          <span class="btn-icon">🔮</span>
+          <span>开始推演</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 第三屏：推演过程 -->
+    <section id="screenSimulate" class="screen">
+      <div class="sim-header">
+        <div class="sim-title">
+          <span class="sim-dot"></span>
+          <span id="simStatus">推演中...</span>
+        </div>
+        <div class="sim-day" id="simDay">Day 1</div>
+      </div>
+
+      <!-- 情绪波形 -->
+      <div class="emotion-wave-section">
+        <canvas id="emotionWave" width="800" height="120"></canvas>
+        <div class="wave-labels">
+          <span class="wave-label-neg">消极</span>
+          <span class="wave-label-pos">积极</span>
+        </div>
+      </div>
+
+      <!-- 推演卡片流 -->
+      <div class="sim-flow" id="simFlow">
+        <!-- 动态生成 -->
+      </div>
+
+      <!-- 底部指标 -->
+      <div class="sim-metrics" id="simMetrics">
+        <!-- 动态生成 -->
+      </div>
+    </section>
+
+    <!-- 第四屏：预测结果 -->
+    <section id="screenResult" class="screen">
+      <div class="result-hero">
+        <div class="result-emoji" id="resultEmoji">🔮</div>
+        <h2 id="resultTitle">推演完成</h2>
+        <p class="result-sub" id="resultSub"></p>
+      </div>
+
+      <!-- 核心预测 -->
+      <div class="prediction-card main-prediction" id="mainPrediction">
+        <!-- 动态生成 -->
+      </div>
+
+      <!-- 概率分布 -->
+      <div class="probability-section">
+        <h3>可能性分布</h3>
+        <div class="probability-bars" id="probabilityBars">
+          <!-- 动态生成 -->
+        </div>
+      </div>
+
+      <!-- 情绪轨迹 -->
+      <div class="emotion-trail-section">
+        <h3>情绪轨迹</h3>
+        <canvas id="emotionTrail" width="800" height="200"></canvas>
+      </div>
+
+      <!-- 关键节点 -->
+      <div class="key-moments-section">
+        <h3>关键转折</h3>
+        <div class="moments-list" id="momentsList">
+          <!-- 动态生成 -->
+        </div>
+      </div>
+
+      <!-- 行动建议 -->
+      <div class="advice-section">
+        <h3>给你的建议</h3>
+        <div class="advice-cards" id="adviceCards">
+          <!-- 动态生成 -->
+        </div>
+      </div>
+
+      <!-- 操作栏 -->
+      <div class="result-actions">
+        <button id="exportResult" class="secondary-btn">📄 导出</button>
+        <button id="newPredict" class="primary-btn">🔮 新推演</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 历史记录面板 -->
+  <div class="history-panel" id="historyPanel">
+    <div class="history-header">
+      <h3>历史推演</h3>
+      <button class="icon-btn" id="closeHistory">✕</button>
+    </div>
+    <div class="history-list" id="historyList">
+      <p class="history-empty">暂无记录</p>
+    </div>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
